@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registro Operativo – GPS</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 16px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    select, input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      font-size: 1rem;
+    }
+    button {
+      background: #003366;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      margin-top: 16px;
+    }
+    .status {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Registro Operativo en Campo</h1>
+
+<label>Delegación</label>
+<select id="delegacion">
+  <option>D1 – Carmen</option>
+  <option>D2 – Merced</option>
+  <option>D3 – Catedral</option>
+  <option>D4 – Hospital</option>
+  <option>GAO</option>
+</select>
+
+<label>Punto / Anclaje</label>
+<input type="text" id="punto" placeholder="Nombre del punto o anclaje" />
+
+<label>Tipo</label>
+<select id="tipo">
+  <option>Punto</option>
+  <option>Anclaje</option>
+</select>
+
+<label>Prioridad</label>
+<select id="prioridad">
+  <option>Alta</option>
+  <option>Media</option>
+  <option>Baja</option>
+</select>
+
+<label>Observaciones</label>
+<textarea id="obs" placeholder="Observaciones relevantes"></textarea>
+
+<button onclick="registrarEntrada()">Registrar ENTRADA (GPS)</button>
+<button onclick="registrarSalida()">Registrar SALIDA</button>
+
+<div class="status" id="estado"></div>
+
+<script>
+  let registro = {};
+
+  function registrarEntrada() {
+    if (!navigator.geolocation) {
+      alert("El GPS no está disponible en este dispositivo");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        registro = {
+          delegacion: document.getElementById("delegacion").value,
+          punto: document.getElementById("punto").value,
+          tipo: document.getElementById("tipo").value,
+          prioridad: document.getElementById("prioridad").value,
+          observaciones: document.getElementById("obs").value,
+          latitud: pos.coords.latitude,
+          longitud: pos.coords.longitude,
+          horaEntrada: new Date().toISOString()
+        };
+
+        document.getElementById("estado").innerText =
+          "Entrada registrada con GPS ✔";
+
+        console.log(registro);
+      },
+      function () {
+        alert("No se pudo obtener la ubicación GPS");
+      }
+    );
+  }
+
+  function registrarSalida() {
+    if (!registro.horaEntrada) {
+      alert("Primero debe registrar la entrada");
+      return;
+    }
+
+    registro.horaSalida = new Date().toISOString();
+    document.getElementById("estado").innerText =
+      "Salida registrada correctamente ✔";
+
+    console.log(registro);
+  }
+</script>
+
+</body>
+</html>
